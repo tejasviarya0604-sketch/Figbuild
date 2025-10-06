@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional tool to compare Figma designs with build implementations. Detect differences in alignment, spacing, colors, and typography.">
+    <meta name="keywords" content="figma, design comparison, ui testing, visual regression, build validation">
+    <meta name="author" content="Figma vs Build Comparison Tool">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Figma vs Build Comparison Tool">
+    <meta property="og:description" content="Professional tool to compare Figma designs with build implementations">
+    <meta property="og:url" content="">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="Figma vs Build Comparison Tool">
+    <meta property="twitter:description" content="Professional tool to compare Figma designs with build implementations">
+    
+    <title>Figma vs Build Comparison Tool - Visual Design Validator</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzVCNjhGRiIvPgo8cGF0aCBkPSJNOCAxMkgxNlYyMEg4VjEyWiIgZmlsbD0id2hpdGUiLz4KPHA8L3N2Zz4K">
+    
+    <!-- Stylesheets -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h3>Analyzing Images...</h3>
+            <p>Please wait while we compare your designs</p>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo">
+                        <i class="fas fa-search-plus"></i>
+                    </div>
+                    <div class="title-section">
+                        <h1>Figma vs Build Comparison Tool</h1>
+                        <p class="subtitle">Professional visual design validator for pixel-perfect implementations</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="info-btn" onclick="showInfo()" title="How to use this tool">
+                        <i class="fas fa-info-circle"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Info Modal -->
+        <div id="info-modal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-info-circle"></i> How to Use</h2>
+                    <button class="close-btn" onclick="hideInfo()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="info-section">
+                        <h3><i class="fas fa-upload"></i> Step 1: Upload Images</h3>
+                        <p>Upload your Figma design screenshot and build implementation screenshot. Supports PNG, JPG, and WebP formats.</p>
+                    </div>
+                    <div class="info-section">
+                        <h3><i class="fas fa-eye"></i> Step 2: Compare</h3>
+                        <p>Click "Start Comparison" to analyze differences. View results in side-by-side or overlay mode.</p>
+                    </div>
+                    <div class="info-section">
+                        <h3><i class="fas fa-sliders-h"></i> Step 3: Adjust</h3>
+                        <p>Use overlay controls to scale and position images for perfect alignment. Adjust opacity for better comparison.</p>
+                    </div>
+                    <div class="info-section">
+                        <h3><i class="fas fa-file-alt"></i> Step 4: Report</h3>
+                        <p>Generate a detailed report with all detected differences, including colors, spacing, and alignment issues.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section id="upload-section" class="upload-section">
+                <div class="upload-container">
+                    <div class="upload-box" id="figma-upload" 
+                         ondrop="handleDrop(event, 'figma')" 
+                         ondragover="handleDragOver(event)" 
+                         ondragleave="handleDragLeave(event)">
+                        <div class="upload-content">
+                            <i class="fab fa-figma upload-icon"></i>
+                            <h3>Figma Design</h3>
+                            <p>Drop your design screenshot here or click to browse</p>
+                            <div class="file-requirements">
+                                <small><i class="fas fa-info-circle"></i> Max 10MB • PNG, JPG, WebP</small>
+                            </div>
+                            <input type="file" id="figma-input" accept="image/png,image/jpeg,image/jpg,image/webp" hidden>
+                            <button class="upload-btn" onclick="document.getElementById('figma-input').click()">
+                                <i class="fas fa-upload"></i> Choose File
+                            </button>
+                        </div>
+                        <div class="image-preview" id="figma-preview" style="display: none;">
+                            <img id="figma-image" alt="Figma Design">
+                            <div class="image-info">
+                                <span id="figma-filename"></span>
+                                <span id="figma-size"></span>
+                            </div>
+                            <button class="remove-image" onclick="removeImage('figma')" title="Remove image">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="error-message" id="figma-error" style="display: none;"></div>
+                    </div>
+
+                    <div class="vs-divider">
+                        <span>VS</span>
+                    </div>
+
+                    <div class="upload-box" id="build-upload">
+                        <div class="upload-content">
+                            <i class="fas fa-code upload-icon"></i>
+                            <h3>Build Implementation</h3>
+                            <p>Drop your build screenshot here or click to browse</p>
+                            <input type="file" id="build-input" accept="image/*" hidden>
+                            <button class="upload-btn" onclick="document.getElementById('build-input').click()">
+                                Choose File
+                            </button>
+                        </div>
+                        <div class="image-preview" id="build-preview" style="display: none;">
+                            <img id="build-image" alt="Build Implementation">
+                            <button class="remove-image" onclick="removeImage('build')">&times;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons" id="action-buttons" style="display: none;">
+                    <button class="primary-btn" onclick="startComparison()" id="start-btn">
+                        <i class="fas fa-play"></i> Start Comparison
+                    </button>
+                </div>
+            </section>
+
+            <!-- Comparison Section -->
+            <section id="comparison-section" class="comparison-section" style="display: none;">
+                <!-- View Mode Controls -->
+                <div class="controls-bar">
+                    <div class="view-modes">
+                        <button class="mode-btn active" data-mode="side-by-side" onclick="switchMode('side-by-side')">
+                            <i class="fas fa-columns"></i> Side by Side
+                        </button>
+                        <button class="mode-btn" data-mode="overlay" onclick="switchMode('overlay')">
+                            <i class="fas fa-layer-group"></i> Overlay
+                        </button>
+                        <button class="mode-btn" data-mode="report" onclick="switchMode('report')">
+                            <i class="fas fa-list-alt"></i> Report
+                        </button>
+                    </div>
+                    
+                    <div class="comparison-controls">
+                        <button class="control-btn" onclick="resetView()">
+                            <i class="fas fa-undo"></i> Reset View
+                        </button>
+                        <button class="control-btn" onclick="exportReport()">
+                            <i class="fas fa-download"></i> Export Report
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Side by Side View -->
+                <div id="side-by-side-view" class="comparison-view active">
+                    <div class="image-container">
+                        <div class="image-panel">
+                            <h4><i class="fab fa-figma"></i> Figma Design</h4>
+                            <div class="image-wrapper" id="figma-wrapper">
+                                <canvas id="figma-canvas"></canvas>
+                                <div class="difference-markers" id="figma-markers"></div>
+                            </div>
+                        </div>
+                        <div class="image-panel">
+                            <h4><i class="fas fa-code"></i> Build Implementation</h4>
+                            <div class="image-wrapper" id="build-wrapper">
+                                <canvas id="build-canvas"></canvas>
+                                <div class="difference-markers" id="build-markers"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overlay View -->
+                <div id="overlay-view" class="comparison-view">
+                    <div class="overlay-controls">
+                        <div class="control-group">
+                            <label for="opacity-slider">Figma Opacity:</label>
+                            <input type="range" id="opacity-slider" min="0" max="100" value="50" oninput="adjustOpacity(this.value)">
+                            <span id="opacity-value">50%</span>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="scale-slider">Top Image Scale:</label>
+                            <input type="range" id="scale-slider" min="50" max="150" value="100" oninput="adjustScale(this.value)">
+                            <span id="scale-value">100%</span>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="x-offset">X Offset:</label>
+                            <input type="range" id="x-offset" min="-200" max="200" value="0" oninput="adjustPosition()">
+                            <span id="x-offset-value">0px</span>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label for="y-offset">Y Offset:</label>
+                            <input type="range" id="y-offset" min="-200" max="200" value="0" oninput="adjustPosition()">
+                            <span id="y-offset-value">0px</span>
+                        </div>
+                        
+                        <div class="control-group">
+                            <button class="control-btn" onclick="swapLayers()">
+                                <i class="fas fa-exchange-alt"></i> Swap Layers
+                            </button>
+                            
+                            <button class="control-btn" onclick="resetOverlay()">
+                                <i class="fas fa-undo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="overlay-container">
+                        <canvas id="overlay-canvas"></canvas>
+                        <div class="difference-markers" id="overlay-markers"></div>
+                    </div>
+                </div>
+
+                <!-- Report View -->
+                <div id="report-view" class="comparison-view">
+                    <div class="report-header">
+                        <h3><i class="fas fa-clipboard-list"></i> Comparison Report</h3>
+                        <div class="report-stats">
+                            <div class="stat">
+                                <span class="stat-value" id="total-issues">0</span>
+                                <span class="stat-label">Total Issues</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value" id="critical-issues">0</span>
+                                <span class="stat-label">Critical</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-value" id="minor-issues">0</span>
+                                <span class="stat-label">Minor</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="report-content">
+                        <div class="report-categories">
+                            <div class="category-filter active" data-category="all" onclick="filterIssues('all')">
+                                All Issues
+                            </div>
+                            <div class="category-filter" data-category="alignment" onclick="filterIssues('alignment')">
+                                Alignment
+                            </div>
+                            <div class="category-filter" data-category="spacing" onclick="filterIssues('spacing')">
+                                Spacing
+                            </div>
+                            <div class="category-filter" data-category="color" onclick="filterIssues('color')">
+                                Colors
+                            </div>
+                            <div class="category-filter" data-category="typography" onclick="filterIssues('typography')">
+                                Typography
+                            </div>
+                        </div>
+                        
+                        <div id="issues-list" class="issues-list">
+                            <!-- Issues will be populated here by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay" style="display: none;">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <h3>Analyzing Images...</h3>
+                <p id="loading-status">Processing images and detecting differences</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="simpleAnalysis.js"></script>
+    <script src="comparisonView.js"></script>
+    <script src="reportGenerator.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
